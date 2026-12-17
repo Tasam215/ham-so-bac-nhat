@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học Liệu Số Toán 8 - Bài 28: Hàm Số Bậc Nhất Và Đồ Thị</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #dbeafe;
+      --secondary: #0f766e;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --success: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 44px; }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    header h1 { font-size: 1.58rem; margin-bottom: 4px; }
+    header p { font-size: 0.94rem; opacity: 0.93; }
+
+    .container { max-width: 1160px; margin: 20px auto; padding: 0 16px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+      background: var(--card);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    @media (max-width: 860px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .tabs { grid-template-columns: 1fr; } }
+
+    .tab-btn {
+      padding: 11px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(29,78,216,0.3); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .lab-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1.12rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    .canvas-wrap {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: auto; }
+
+    .hint-bar {
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 0.87rem;
+      padding: 8px 12px;
+      border-top: 1px solid #bfdbfe;
+      font-weight: 500;
+    }
+
+    .control-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .control-box label { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.93rem; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.91rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: center; }
+    th { background: #eff6ff; color: #1e3a8a; font-weight: 700; }
+    .highlight-ok { background: #dcfce7; color: #166534; font-weight: 700; }
+
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+
+    .note-box {
+      background: #fefce8;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.91rem;
+      margin-top: 12px;
+    }
+
+    .input-inline { padding: 8px 12px; border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 0.94rem; width: 140px; }
+    .feedback { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 0.91rem; display: none; }
+    .feedback.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .feedback.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .ai-case { border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 16px; background: #f8fafc; }
+    .ai-solution { background: #fff; border: 1px dashed #94a3b8; padding: 12px; border-radius: 8px; margin: 10px 0; }
+    .step-option { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #e2e8f0; cursor: pointer; }
+    .step-option:hover { background: #eff6ff; }
+
+    .section-tag {
+      display: inline-block;
+      background: #1e3a8a;
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 14px 0 8px;
+    }
+    .quiz-item { border-bottom: 1px solid #e2e8f0; padding: 12px 0; }
+    .quiz-opts label { display: block; margin: 4px 0; cursor: pointer; }
+    .tf-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; background: #f8fafc; border-radius: 6px; margin: 6px 0; flex-wrap: wrap; }
+    .score-banner { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; padding: 16px; border-radius: 10px; margin-top: 16px; font-weight: 700; display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">HỌC LIỆU SỐ TOÁN 8 • CHƯƠNG VII • BÀI 28: HÀM SỐ BẬC NHẤT VÀ ĐỒ THỊ</div>
+  <h1>Hệ Thống Học Liệu Tương Tác 4 Trạm – Bài 28</h1>
+  <p>Khám phá đồ thị $y = ax + b$ ($a \neq 0$) • Vị trí tương đối • Mô hình thực tế &amp; Luyện tập 3 phần</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchTab('tab1', this)">📈 Trạm 1: Đồ thị tương tác</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab2', this)">🚕 Trạm 2: Mô hình thực tế</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab3', this)">🕵️ Trạm 3: Bắt lỗi AI</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab4', this)">📝 Trạm 4: Luyện tập 3 phần</button>
+  </div>
+
+  <!-- ================= TRẠM 1 ================= -->
+  <div id="tab1" class="tab-panel active">
+    <div class="lab-grid">
+      <div class="card">
+        <h2>Mặt phẳng tọa độ $Oxy$ &amp; Đồ thị đường thẳng $d: y = ax + b$</h2>
+        <div class="canvas-wrap">
+          <canvas id="graphCanvas" width="540" height="440"></canvas>
+          <div class="hint-bar">
+            💡 Kéo thanh trượt hệ số <b>a</b> và <b>b</b> bên phải để thấy đường thẳng thay đổi độ dốc và giao điểm với hai trục tọa độ!
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Bảng điều khiển tham số $a, b$</h2>
+
+        <div class="control-box">
+          <label>
+            <span style="color: var(--primary);">Đường thẳng $d:\ y = ax + b$</span>
+            <span id="eqDisplay" style="font-weight: 800; color: var(--primary);">y = 1x + 2</span>
+          </label>
+          <label><span>Hệ số góc $a$:</span><span id="aValLabel">1</span></label>
+          <input type="range" id="aSlider" min="-4" max="4" step="0.5" value="1" />
+          <label style="margin-top:8px;"><span>Tung độ gốc $b$:</span><span id="bValLabel">2</span></label>
+          <input type="range" id="bSlider" min="-4" max="4" step="0.5" value="2" />
+        </div>
+
+        <div style="margin-bottom: 10px;">
+          <button type="button" class="btn btn-outline" onclick="toggleLine2()" id="btnToggleL2">➕ Hiện thêm đường thẳng $d': y = a'x + b'$</button>
+        </div>
+
+        <div class="control-box" id="line2Controls" style="display: none; border-color: #f59e0b; background: #fffbeb;">
+          <label>
+            <span style="color: var(--accent);">Đường thẳng $d':\ y = a'x + b'$</span>
+            <span id="eq2Display" style="font-weight: 800; color: var(--accent);">y = 1x - 1</span>
+          </label>
+          <label><span>Hệ số góc $a'$:</span><span id="a2ValLabel">1</span></label>
+          <input type="range" id="a2Slider" min="-4" max="4" step="0.5" value="1" />
+          <label style="margin-top:8px;"><span>Tung độ gốc $b'$:</span><span id="b2ValLabel">-1</span></label>
+          <input type="range" id="b2Slider" min="-4" max="4" step="0.5" value="-1" />
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Thông tin đồ thị $d$</th>
+              <th>Kết quả</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Giao điểm với trục tung $Oy$</b></td>
+              <td id="yIntCell" class="highlight-ok">B(0 ; 2)</td>
+            </tr>
+            <tr>
+              <td><b>Giao điểm với trục hoành $Ox$</b></td>
+              <td id="xIntCell">A(-2 ; 0)</td>
+            </tr>
+            <tr>
+              <td><b>Chiều biến thiên của đồ thị</b></td>
+              <td id="slopeTypeCell">Đi lên từ trái sang phải ($a &gt; 0$)</td>
+            </tr>
+            <tr id="relRow" style="display: none;">
+              <td><b>Vị trí tương đối của $d$ và $d'$</b></td>
+              <td id="relCell" class="highlight-ok">Song song ($a = a', b \neq b'$)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note-box">
+          <b>Ghi nhớ:</b> Đồ thị hàm số bậc nhất $y = ax + b$ ($a \neq 0$) là một <b>đường thẳng</b> cắt trục tung tại điểm có tung độ bằng $b$.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TRẠM 2 ================= -->
+  <div id="tab2" class="tab-panel">
+    <div class="lab-grid">
+      <div class="card">
+        <h2>Mô phỏng bài toán thực tế: Cước xe công nghệ (Taxi)</h2>
+        <div class="canvas-wrap">
+          <canvas id="taxiCanvas" width="540" height="360"></canvas>
+          <div class="hint-bar">
+            🚕 Hàm số chi phí: <b>$y = 12x + 15$</b> (nghìn đồng), với $15$ nghìn đồng giá mở cửa và $12$ nghìn đồng mỗi km.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Khảo sát chi phí theo quãng đường</h2>
+        <div class="control-box">
+          <label>
+            <span>Quãng đường di chuyển $x$ (km):</span>
+            <span id="kmLabel" style="color: var(--primary); font-weight: 800;">5 km</span>
+          </label>
+          <input type="range" id="kmSlider" min="0" max="15" step="1" value="5" />
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Giá mở cửa ($b$)</th>
+              <th>Tiền theo km ($12x$)</th>
+              <th>Tổng tiền phải trả ($y$)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>15 000 đ</td>
+              <td id="kmCostCell">60 000 đ</td>
+              <td id="totalCostCell" class="highlight-ok">75 000 đ</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="control-box" style="margin-top: 12px;">
+          <p style="font-weight: 700; margin-bottom: 6px;">🧮 Thử thách nhanh: Nếu hành khách trả tổng cộng <b>135 000 đồng</b> thì đã đi được bao nhiêu km?</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="number" id="taxiAns" class="input-inline" placeholder="Nhập số km..." />
+            <button type="button" class="btn btn-primary" onclick="checkTaxiProblem()">Kiểm tra</button>
+          </div>
+          <div id="taxiFeedback" class="feedback"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TRẠM 3 ================= -->
+  <div id="tab3" class="tab-panel">
+    <div class="card">
+      <h2>Thử thách "Bắt lỗi lập luận của Trợ lý AI"</h2>
+      <div class="ai-case">
+        <h3>Tình huống 1: Tìm tham số $m$ để hàm số là hàm số bậc nhất</h3>
+        <div class="ai-solution">
+          <p><i>Đề bài: Tìm $m$ để hàm số $y = (m - 3)x + 5$ là hàm số bậc nhất.</i></p>
+          <label class="step-option"><input type="radio" name="ai1" value="1"> Bước 1: Hàm số đã cho có dạng $y = ax + b$ với $a = m - 3$ và $b = 5$.</label>
+          <label class="step-option"><input type="radio" name="ai1" value="2"> Bước 2: Hàm số luôn là hàm số bậc nhất với mọi giá trị của $m$.</label>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="checkAICase(1, '2', 'Chính xác! Bước 2 quên điều kiện a ≠ 0. Phải giải m - 3 ≠ 0 tức là m ≠ 3.')">Kiểm tra bắt lỗi</button>
+        <div id="aiFeedback1" class="feedback"></div>
+      </div>
+
+      <div class="ai-case">
+        <h3>Tình huống 2: Xét vị trí tương đối hai đường thẳng</h3>
+        <div class="ai-solution">
+          <p><i>Đề bài: Cho hai đường thẳng $d_1: y = 2x + 3$ và $d_2: y = 2x + 3$.</i></p>
+          <label class="step-option"><input type="radio" name="ai2" value="1"> Bước 1: Ta có $a_1 = 2$ và $a_2 = 2$.</label>
+          <label class="step-option"><input type="radio" name="ai2" value="2"> Bước 2: Vì $a_1 = a_2$ nên kết luận hai đường thẳng $d_1$ và $d_2$ song song với nhau.</label>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="checkAICase(2, '2', 'Chính xác! Bước 2 quên kiểm tra điều kiện b₁ ≠ b₂. Vì b₁ = b₂ = 3 nên hai đường thẳng này TRÙNG NHAU.')">Kiểm tra bắt lỗi</button>
+        <div id="aiFeedback2" class="feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TRẠM 4 ================= -->
+  <div id="tab4" class="tab-panel">
+    <div class="card">
+      <h2>Đề kiểm tra đánh giá năng lực – Bài 28 (Chuẩn cấu trúc 3 phần • Thang 10 điểm)</h2>
+
+      <div class="section-tag">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (4,0 điểm)</div>
+      <div class="quiz-item">
+        <div style="font-weight:600; margin-bottom:6px;">Câu 1 (1,0 điểm): Hàm số nào sau đây là hàm số bậc nhất?</div>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q1" value="A"> A. $y = 2x^2 + 1$</label>
+          <label><input type="radio" name="q1" value="B"> B. $y = 3x - 4$</label>
+          <label><input type="radio" name="q1" value="C"> C. $y = 0x + 5$</label>
+          <label><input type="radio" name="q1" value="D"> D. $y = \dfrac{2}{x} + 1$</label>
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div style="font-weight:600; margin-bottom:6px;">Câu 2 (1,0 điểm): Đồ thị hàm số $y = 2x - 6$ cắt trục tung $Oy$ tại điểm có tọa độ là:</div>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q2" value="A"> A. $(0; -6)$</label>
+          <label><input type="radio" name="q2" value="B"> B. $(-6; 0)$</label>
+          <label><input type="radio" name="q2" value="C"> C. $(3; 0)$</label>
+          <label><input type="radio" name="q2" value="D"> D. $(0; 2)$</label>
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div style="font-weight:600; margin-bottom:6px;">Câu 3 (1,0 điểm): Đường thẳng nào sau đây song song với đường thẳng $y = -3x + 2$?</div>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q3" value="A"> A. $y = 3x + 2$</label>
+          <label><input type="radio" name="q3" value="B"> B. $y = -3x - 5$</label>
+          <label><input type="radio" name="q3" value="C"> C. $y = -3x + 2$</label>
+          <label><input type="radio" name="q3" value="D"> D. $y = 2x - 3$</label>
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div style="font-weight:600; margin-bottom:6px;">Câu 4 (1,0 điểm): Giá trị của hàm số $y = -2x + 7$ tại $x = 3$ là:</div>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q4" value="A"> A. $13$</label>
+          <label><input type="radio" name="q4" value="B"> B. $1$</label>
+          <label><input type="radio" name="q4" value="C"> C. $-1$</label>
+          <label><input type="radio" name="q4" value="D"> D. $5$</label>
+        </div>
+      </div>
+
+      <div class="section-tag">PHẦN II. Câu trắc nghiệm Đúng / Sai (4,0 điểm)</div>
+      <div class="tf-row"><span><b>Ý a (1,0 điểm):</b> Đồ thị hàm số $y = ax$ ($a \neq 0$) luôn đi qua gốc tọa độ $O(0; 0)$.</span><div><label style="margin-right:12px;"><input type="radio" name="tf1" value="D"> Đúng</label><label><input type="radio" name="tf1" value="S"> Sai</label></div></div>
+      <div class="tf-row"><span><b>Ý b (1,0 điểm):</b> Điểm $M(1; 4)$ thuộc đồ thị hàm số $y = 3x + 1$.</span><div><label style="margin-right:12px;"><input type="radio" name="tf2" value="D"> Đúng</label><label><input type="radio" name="tf2" value="S"> Sai</label></div></div>
+      <div class="tf-row"><span><b>Ý c (1,0 điểm):</b> Khi $a = 0$, đồ thị hàm số $y = 0x + b$ là đường thẳng song song hoặc trùng với trục hoành $Ox$.</span><div><label style="margin-right:12px;"><input type="radio" name="tf3" value="D"> Đúng</label><label><input type="radio" name="tf3" value="S"> Sai</label></div></div>
+      <div class="tf-row"><span><b>Ý d (1,0 điểm):</b> Hai đường thẳng $y = 2x + 1$ và $y = -x + 4$ song song với nhau.</span><div><label style="margin-right:12px;"><input type="radio" name="tf4" value="D"> Đúng</label><label><input type="radio" name="tf4" value="S"> Sai</label></div></div>
+
+      <div class="section-tag">PHẦN III. Câu trắc nghiệm Trả lời ngắn (2,0 điểm)</div>
+      <div class="quiz-item">
+        <div style="font-weight:600; margin-bottom:6px;">Câu 5 (1,0 điểm): Đồ thị hàm số $y = 2x - 8$ cắt trục hoành $Ox$ tại điểm có hoành độ bằng bao nhiêu?</div>
+        <input type="number" step="0.1" id="sa1Input" class="input-inline" placeholder="Nhập số..." />
+      </div>
+      <div class="quiz-item">
+        <div style="font-weight:600; margin-bottom:6px;">Câu 6 (1,0 điểm): Cho đường thẳng $y = (m + 1)x + 3$ song song với đường thẳng $y = 4x - 2$. Giá trị của $m$ bằng bao nhiêu?</div>
+        <input type="number" step="0.1" id="sa2Input" class="input-inline" placeholder="Nhập số..." />
+      </div>
+
+      <button type="button" class="btn btn-primary" style="margin-top: 16px;" onclick="gradeFullTest()">Nộp bài &amp; Xem chấm điểm chi tiết</button>
+      <div id="quizScoreBanner" class="score-banner"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<script>
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'tab1') drawGraph();
+    if (tabId === 'tab2') drawTaxi();
+  }
+
+  /* ================= TRẠM 1: COORDINATE GRAPH ================= */
+  var gCanvas = document.getElementById('graphCanvas');
+  var gCtx = gCanvas.getContext('2d');
+  var showL2 = false;
+
+  var aSlider = document.getElementById('aSlider');
+  var bSlider = document.getElementById('bSlider');
+  var a2Slider = document.getElementById('a2Slider');
+  var b2Slider = document.getElementById('b2Slider');
+
+  function toggleLine2() {
+    showL2 = !showL2;
+    document.getElementById('line2Controls').style.display = showL2 ? 'block' : 'none';
+    document.getElementById('relRow').style.display = showL2 ? 'table-row' : 'none';
+    document.getElementById('btnToggleL2').textContent = showL2 ? '➖ Ẩn đường thẳng thứ hai' : '➕ Hiện thêm đường thẳng d\': y = a\'x + b\'';
+    drawGraph();
+  }
+
+  function formatEq(a, b) {
+    var bStr = b === 0 ? '' : (b > 0 ? ' + ' + b : ' - ' + Math.abs(b));
+    return 'y = ' + a + 'x' + bStr;
+  }
+
+  function drawLine(a, b, color, dashed) {
+    var w = gCanvas.width, h = gCanvas.height;
+    var ox = w / 2, oy = h / 2, unit = 38;
+    var x1 = -8, x2 = 8;
+    var y1 = a * x1 + b, y2 = a * x2 + b;
+
+    gCtx.strokeStyle = color;
+    gCtx.lineWidth = 3;
+    gCtx.setLineDash(dashed ? [7, 5] : []);
+    gCtx.beginPath();
+    gCtx.moveTo(ox + x1 * unit, oy - y1 * unit);
+    gCtx.lineTo(ox + x2 * unit, oy - y2 * unit);
+    gCtx.stroke();
+    gCtx.setLineDash([]);
+  }
+
+  function drawGraph() {
+    var a = parseFloat(aSlider.value);
+    var b = parseFloat(bSlider.value);
+    var a2 = parseFloat(a2Slider.value);
+    var b2 = parseFloat(b2Slider.value);
+
+    document.getElementById('aValLabel').textContent = a;
+    document.getElementById('bValLabel').textContent = b;
+    document.getElementById('eqDisplay').textContent = formatEq(a, b);
+    document.getElementById('a2ValLabel').textContent = a2;
+    document.getElementById('b2ValLabel').textContent = b2;
+    document.getElementById('eq2Display').textContent = formatEq(a2, b2);
+
+    var w = gCanvas.width, h = gCanvas.height;
+    var ox = w / 2, oy = h / 2, unit = 38;
+
+    gCtx.clearRect(0, 0, w, h);
+
+    // Grid
+    gCtx.strokeStyle = '#e2e8f0';
+    gCtx.lineWidth = 1;
+    for (var i = -7; i <= 7; i++) {
+      gCtx.beginPath(); gCtx.moveTo(ox + i * unit, 0); gCtx.lineTo(ox + i * unit, h); gCtx.stroke();
+      gCtx.beginPath(); gCtx.moveTo(0, oy + i * unit); gCtx.lineTo(w, oy + i * unit); gCtx.stroke();
+    }
+
+    // Axes
+    gCtx.strokeStyle = '#334155';
+    gCtx.lineWidth = 2;
+    gCtx.beginPath(); gCtx.moveTo(0, oy); gCtx.lineTo(w, oy); gCtx.stroke();
+    gCtx.beginPath(); gCtx.moveTo(ox, 0); gCtx.lineTo(ox, h); gCtx.stroke();
+
+    // Axis labels
+    gCtx.fillStyle = '#0f172a';
+    gCtx.font = 'bold 13px Segoe UI';
+    gCtx.fillText('x', w - 16, oy - 8);
+    gCtx.fillText('y', ox + 8, 16);
+    gCtx.fillText('O', ox - 16, oy + 16);
+    for (var n = -5; n <= 5; n++) {
+      if (n !== 0) {
+        gCtx.font = '11px Segoe UI';
+        gCtx.fillText(n, ox + n * unit - 4, oy + 14);
+        gCtx.fillText(n, ox - 18, oy - n * unit + 4);
+      }
+    }
+
+    // Line 2 if active
+    if (showL2) {
+      drawLine(a2, b2, '#d97706', true);
+      var relText = '';
+      if (a === a2 && b === b2) relText = 'Trùng nhau (a = a\', b = b\')';
+      else if (a === a2 && b !== b2) relText = 'Song song (a = a\', b ≠ b\')';
+      else relText = 'Cắt nhau (a ≠ a\')';
+      document.getElementById('relCell').textContent = relText;
+    }
+
+    // Main line d
+    drawLine(a, b, '#1d4ed8', false);
+
+    // Y-intercept point B(0; b)
+    gCtx.fillStyle = '#dc2626';
+    gCtx.beginPath(); gCtx.arc(ox, oy - b * unit, 6, 0, Math.PI * 2); gCtx.fill();
+    gCtx.fillStyle = '#991b1b';
+    gCtx.font = 'bold 12px Segoe UI';
+    gCtx.fillText('B(0; ' + b + ')', ox + 8, oy - b * unit - 6);
+
+    document.getElementById('yIntCell').textContent = 'B(0 ; ' + b + ')';
+    if (a !== 0) {
+      var xInt = -b / a;
+      gCtx.fillStyle = '#0f766e';
+      gCtx.beginPath(); gCtx.arc(ox + xInt * unit, oy, 6, 0, Math.PI * 2); gCtx.fill();
+      document.getElementById('xIntCell').textContent = 'A(' + xInt.toFixed(2).replace(/\.00$/, '') + ' ; 0)';
+      document.getElementById('slopeTypeCell').textContent = a > 0 ? 'Đi lên từ trái sang phải (a > 0)' : 'Đi xuống từ trái sang phải (a < 0)';
+    } else {
+      document.getElementById('xIntCell').textContent = b === 0 ? 'Trùng trục Ox' : 'Không cắt Ox';
+      document.getElementById('slopeTypeCell').textContent = 'Nằm ngang (Hàm hằng, a = 0)';
+    }
+  }
+
+  aSlider.addEventListener('input', drawGraph);
+  bSlider.addEventListener('input', drawGraph);
+  a2Slider.addEventListener('input', drawGraph);
+  b2Slider.addEventListener('input', drawGraph);
+
+  /* ================= TRẠM 2: TAXI MODEL ================= */
+  var tCanvas = document.getElementById('taxiCanvas');
+  var tCtx = tCanvas.getContext('2d');
+  var kmSlider = document.getElementById('kmSlider');
+
+  function drawTaxi() {
+    var x = parseInt(kmSlider.value, 10);
+    var kmCost = x * 12;
+    var total = kmCost + 15;
+
+    document.getElementById('kmLabel').textContent = x + ' km';
+    document.getElementById('kmCostCell').textContent = kmCost + ' 000 đ';
+    document.getElementById('totalCostCell').textContent = total + ' 000 đ';
+
+    var w = tCanvas.width, h = tCanvas.height;
+    var padL = 58, padB = 42, padT = 24, padR = 24;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+
+    tCtx.clearRect(0, 0, w, h);
+
+    // Axes
+    tCtx.strokeStyle = '#334155';
+    tCtx.lineWidth = 2;
+    tCtx.beginPath(); tCtx.moveTo(padL, padT); tCtx.lineTo(padL, h - padB); tCtx.lineTo(w - padR, h - padB); tCtx.stroke();
+
+    tCtx.fillStyle = '#0f172a';
+    tCtx.font = 'bold 12px Segoe UI';
+    tCtx.fillText('Quãng đường x (km)', w / 2 - 40, h - 10);
+    tCtx.fillText('y (nghìn đ)', 10, padT + 6);
+
+    function tx(km) { return padL + (km / 15) * plotW; }
+    function ty(cost) { return (h - padB) - (cost / 200) * plotH; }
+
+    // Line y = 12x + 15
+    tCtx.strokeStyle = '#1d4ed8';
+    tCtx.lineWidth = 3;
+    tCtx.beginPath();
+    tCtx.moveTo(tx(0), ty(15));
+    tCtx.lineTo(tx(15), ty(195));
+    tCtx.stroke();
+
+    // Active point
+    var px = tx(x), py = ty(total);
+    tCtx.setLineDash([5, 4]);
+    tCtx.strokeStyle = '#94a3b8';
+    tCtx.lineWidth = 1.5;
+    tCtx.beginPath(); tCtx.moveTo(px, h - padB); tCtx.lineTo(px, py); tCtx.lineTo(padL, py); tCtx.stroke();
+    tCtx.setLineDash([]);
+
+    tCtx.fillStyle = '#dc2626';
+    tCtx.beginPath(); tCtx.arc(px, py, 7, 0, Math.PI * 2); tCtx.fill();
+    tCtx.fillStyle = '#991b1b';
+    tCtx.font = 'bold 12px Segoe UI';
+    tCtx.fillText('(' + x + ' km; ' + total + 'k)', Math.min(px + 8, w - 110), py - 8);
+  }
+
+  function checkTaxiProblem() {
+    var val = parseFloat(document.getElementById('taxiAns').value);
+    var fb = document.getElementById('taxiFeedback');
+    if (isNaN(val)) {
+      fb.className = 'feedback err';
+      fb.textContent = '⚠️ Em hãy nhập số km!';
+      return;
+    }
+    if (Math.abs(val - 10) <= 0.1) {
+      fb.className = 'feedback ok';
+      fb.textContent = '🎉 Chính xác! Giải phương trình 12x + 15 = 135 ta được 12x = 120 suy ra x = 10 km.';
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = '❌ Chưa đúng. Gợi ý: 12x + 15 = 135.';
+    }
+  }
+
+  kmSlider.addEventListener('input', drawTaxi);
+
+  /* ================= TRẠM 3 & 4 ================= */
+  function checkAICase(caseNum, correctVal, explanation) {
+    var selected = document.querySelector('input[name="ai' + caseNum + '"]:checked');
+    var fb = document.getElementById('aiFeedback' + caseNum);
+    if (!selected) {
+      fb.className = 'feedback err';
+      fb.textContent = '⚠️ Em hãy chọn một bước giải bị sai!';
+      return;
+    }
+    if (selected.value === correctVal) {
+      fb.className = 'feedback ok';
+      fb.textContent = '✅ ' + explanation;
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = '❌ Bước này đúng. Em hãy kiểm tra kĩ điều kiện của hệ số a và b nhé!';
+    }
+  }
+
+  function gradeFullTest() {
+    var score = 0;
+    var q1 = document.querySelector('input[name="q1"]:checked');
+    var q2 = document.querySelector('input[name="q2"]:checked');
+    var q3 = document.querySelector('input[name="q3"]:checked');
+    var q4 = document.querySelector('input[name="q4"]:checked');
+    if (q1 && q1.value === 'B') score += 1;
+    if (q2 && q2.value === 'A') score += 1;
+    if (q3 && q3.value === 'B') score += 1;
+    if (q4 && q4.value === 'B') score += 1;
+
+    var tf1 = document.querySelector('input[name="tf1"]:checked');
+    var tf2 = document.querySelector('input[name="tf2"]:checked');
+    var tf3 = document.querySelector('input[name="tf3"]:checked');
+    var tf4 = document.querySelector('input[name="tf4"]:checked');
+    if (tf1 && tf1.value === 'D') score += 1;
+    if (tf2 && tf2.value === 'D') score += 1;
+    if (tf3 && tf3.value === 'D') score += 1;
+    if (tf4 && tf4.value === 'S') score += 1;
+
+    var sa1 = parseFloat(document.getElementById('sa1Input').value);
+    var sa2 = parseFloat(document.getElementById('sa2Input').value);
+    if (!isNaN(sa1) && Math.abs(sa1 - 4) <= 0.1) score += 1;
+    if (!isNaN(sa2) && Math.abs(sa2 - 3) <= 0.1) score += 1;
+
+    var banner = document.getElementById('quizScoreBanner');
+    banner.style.display = 'block';
+    banner.innerHTML = '📊 Tổng điểm bài luyện tập 3 phần: <span style="font-size:1.3rem; color:#15803d;">' + score + '/10 điểm</span><br>' +
+      '<span style="font-weight:400; font-size:0.9rem; color:#1e293b;">Đáp án: Phần I: 1.B, 2.A, 3.B, 4.B | Phần II: Đ - Đ - Đ - S | Phần III: Câu 5: 4; Câu 6: 3 (m + 1 = 4).</span>';
+  }
+
+  drawGraph();
+  drawTaxi();
+</script>
+</body>
+</html>
